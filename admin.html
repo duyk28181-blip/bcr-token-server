@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZARK BCR Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(180deg, #d8eeff 0%, #eef6ff 40%, #f5f9ff 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --blue-primary: #0ea5e9;
+            --blue-light: #e0f2fe;
+            --red-primary: #f43f5e;
+            --green-primary: #10b981;
+            --yellow-primary: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding-bottom: 40px;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 250px;
+            background: radial-gradient(circle, rgba(14,165,233,0.18) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            padding: 12px 14px;
+        }
+
+        /* --- HEADER --- */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+        }
+
+        .brand-text {
+            font-size: 20px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 0.5px;
+            color: #0284c7;
+            text-shadow: 0 2px 4px rgba(14, 165, 233, 0.15);
+        }
+
+        .brand-text span {
+            color: #f43f5e;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.9);
+            background: rgba(255, 255, 255, 0.75);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-icon:active {
+            transform: scale(0.95);
+        }
+
+        .btn-pink {
+            width: 64px;
+            background: linear-gradient(180deg, #ffe4e6, #fecdd3);
+            border: 1px solid #fda4af;
+        }
+
+        /* --- STATUS BAR --- */
+        .status-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .status-pill {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #cbd5e1;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .dot-green {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #10b981;
+        }
+
+        /* --- KHUNG CHÍNH CÓ VIỀN GÓC --- */
+        .main-frame {
+            position: relative;
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(224,242,254,0.6) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(186, 230, 253, 0.8);
+            box-shadow: 0 8px 24px rgba(2, 132, 199, 0.06);
+            margin-bottom: 12px;
+        }
+
+        .main-frame::before, .main-frame::after {
+            content: "";
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-color: #0284c7;
+            border-style: solid;
+        }
+        .main-frame::before {
+            top: -2px; left: -2px;
+            border-width: 3px 0 0 3px;
+            border-top-left-radius: 6px;
+        }
+        .main-frame::after {
+            bottom: -2px; right: -2px;
+            border-width: 0 3px 3px 0;
+            border-bottom-right-radius: 6px;
+        }
+
+        /* --- CARD TỶ LỆ THẮNG --- */
+        .winrate-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, rgba(224,242,254,0.7) 0%, rgba(255,255,255,0.9) 100%);
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .wr-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #0284c7;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .wr-stats {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .wr-stats .win { color: #10b981; }
+        .wr-stats .lose { color: #ef4444; }
+        .wr-stats .draw { color: #d97706; }
+
+        .wr-note {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .progress-circle {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: conic-gradient(#0284c7 0% 44%, #e2e8f0 44% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .progress-circle::after {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .progress-value {
+            position: relative;
+            z-index: 1;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .progress-value span {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* --- 3 CARD THỐNG KÊ NHỎ --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.9);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .stat-num {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        /* --- CARD KÈO MẠNH NHẤT --- */
+        .strongest-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.9);
+        }
+
+        .strong-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bolt-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 3px 8px rgba(14,165,233,0.3);
+        }
+
+        .strong-info .lbl {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
+        }
+
+        .strong-info .val {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .strong-right {
+            font-size: 14px;
+            font-weight: 800;
+        }
+        .strong-right span {
+            color: #f43f5e;
+        }
+
+        /* --- BỘ LỌC TABS --- */
+        .tabs-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+        .tabs-row::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid #cbd5e1;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #e0f2fe;
+            border-color: #0284c7;
+            color: #0369a1;
+        }
+
+        .tab-count {
+            background: rgba(15, 23, 42, 0.08);
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .tab-btn.active .tab-count {
+            background: #bae6fd;
+            color: #0369a1;
+        }
+
+        /* --- SEARCH & SORT --- */
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .search-box {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        .search-box input::placeholder {
+            color: #94a3b8;
+        }
+
+        .sort-select {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        /* --- DANH SÁCH BÀN --- */
+        .room-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.05);
+            backdrop-filter: blur(10px);
+            position: relative;
+            transition: 0.25s;
+        }
+
+        .room-card.pip-selected {
+            border: 2px solid #0284c7;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15), 0 10px 24px rgba(2, 132, 199, 0.12);
+        }
+
+        .room-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .room-title-area .room-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .room-title-area .room-num {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .star-icon {
+            font-size: 16px;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+
+        .room-player-lbl {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 4px;
+        }
+        .room-player-lbl span {
+            color: var(--text-dark);
+            font-weight: 800;
+        }
+
+        /* Nút PiP trên từng bàn */
+        .room-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pip-pin-btn {
+            border: 1px solid #bae6fd;
+            background: #f0f9ff;
+            color: #0284c7;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.2s;
+        }
+
+        .pip-pin-btn:hover {
+            background: #e0f2fe;
+        }
+
+        .pip-pin-btn.active {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.35);
+        }
+
+        .p-circle {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: conic-gradient(#0284c7 0% 46%, #e2e8f0 46% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .p-circle::after {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .p-circle span {
+            position: relative;
+            z-index: 1;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0284c7;
+        }
+
+        /* Dãy chấm cầu */
+        .dots-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 12px 0 14px;
+            overflow-x: auto;
+            padding: 2px 0;
+            scrollbar-width: none;
+        }
+        .dots-row::-webkit-scrollbar { display: none; }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot.red {
+            background: #fb7185;
+            box-shadow: 0 0 4px rgba(244, 63, 94, 0.3);
+        }
+
+        .dot.blue {
+            background: #38bdf8;
+            box-shadow: 0 0 4px rgba(14, 165, 233, 0.3);
+        }
+
+        .dot.light-red {
+            background: #fecdd3;
+        }
+
+        .dot.active-dot {
+            width: 16px;
+            height: 16px;
+            background: #f43f5e;
+            border: 3px solid #0f172a;
+            box-shadow: 0 0 0 2px #fecdd3;
+        }
+
+        .room-footer {
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-badges {
+            display: flex;
+            gap: 6px;
+        }
+
+        .badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .badge.win {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .badge.lose {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .footer-score {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .footer-score span {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        /* ================= CỬA SỔ PiP NỔI ================= */
+        .pip-float {
+            position: fixed;
+            top: 70px;
+            right: 14px;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #0284c7;
+            border-radius: 16px;
+            box-shadow: 0 18px 45px rgba(2, 132, 199, 0.35);
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(14px);
+        }
+
+        .pip-float.show {
+            display: flex;
+        }
+
+        .pip-head {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: white;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .pip-head button {
+            border: none;
+            background: rgba(255,255,255,0.25);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .pip-content {
+            padding: 12px;
+        }
+
+        .pip-room-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .pip-side-badge {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .pip-dots {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            margin: 8px 0;
+            scrollbar-width: none;
+        }
+        .pip-dots::-webkit-scrollbar { display: none; }
+
+        .pip-dots .dot {
+            width: 10px;
+            height: 10px;
+        }
+
+        /* Nút chọn bàn nhanh trên thanh PiP */
+        .pip-switcher {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .pip-switcher button {
+            flex: 1;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            padding: 6px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            color: #0f172a;
+        }
+
+        .pip-switcher button.selected {
+            background: #0284c7;
+            color: white;
+            border-color: #0284c7;
+        }
+
+        /* Modal chọn bàn */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            z-index: 90000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 360px;
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-room-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .modal-room-item:hover {
+            background: #f0f9ff;
+            border-color: #38bdf8;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #0f172a;
+            color: white;
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            z-index: 100000;
+            transition: 0.25s;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- HEADER -->
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">Z</div>
+            <div class="brand-text">ZARK <span>BCR</span></div>
+        </div>
+        <div class="header-controls">
+            <button class="btn-icon">🌙</button>
+            <button class="btn-icon btn-pink">⏳</button>
+        </div>
+    </header>
+
+    <!-- STATUS -->
+    <div class="status-bar">
+        <div class="status-pill">
+            <span class="dot-green"></span>
+            29/30 bàn · 266ms
+        </div>
+        <!-- Nút chọn bàn để mở PiP -->
+        <button class="btn-icon" id="openPipModalBtn" title="Chọn bàn PiP" style="width:34px;height:34px;">📺</button>
+        <button class="btn-icon" style="width:34px;height:34px;">⏻</button>
+    </div>
+
+    <!-- KHUNG THỐNG KÊ CHÍNH -->
+    <div class="main-frame">
+        <div class="winrate-card">
+            <div>
+                <div class="wr-title">TỈ LỆ THẮNG CỦA BẠN</div>
+                <div class="wr-stats">
+                    <span class="win">65 thắng</span> &nbsp;
+                    <span class="lose">83 thua</span> &nbsp;
+                    <span class="draw">17 hòa</span>
+                </div>
+                <div class="wr-note">Tính trên các ván bạn đã theo dõi ở thiết bị này</div>
+            </div>
+            <div class="progress-circle">
+                <div class="progress-value">44<span>%</span></div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Bàn có kèo</div>
+                <div class="stat-num">29</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Lót hòa</div>
+                <div class="stat-num">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Tổng bàn</div>
+                <div class="stat-num">30</div>
+            </div>
+        </div>
+
+        <div class="strongest-card">
+            <div class="strong-left">
+                <div class="bolt-icon">⚡</div>
+                <div class="strong-info">
+                    <div class="lbl">KÈO MẠNH NHẤT</div>
+                    <div class="val">#12</div>
+                </div>
+            </div>
+            <div class="strong-right">
+                <span>BANKER</span> 54%
+            </div>
+        </div>
+    </div>
+
+    <!-- TABS LỌC -->
+    <div class="tabs-row">
+        <button class="tab-btn active">Tất cả <span class="tab-count">30</span></button>
+        <button class="tab-btn">Có kèo <span class="tab-count">29</span></button>
+        <button class="tab-btn">Lót hòa <span class="tab-count">0</span></button>
+        <button class="tab-btn">★ Ghim <span class="tab-count">0</span></button>
+    </div>
+
+    <!-- TÌM KIẾM -->
+    <div class="filter-row">
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Tìm bàn [vd: 56]">
+        </div>
+        <select class="sort-select">
+            <option>Mặc định</option>
+            <option>Bàn mới nhất</option>
+            <option>Kèo mạnh nhất</option>
+        </select>
+    </div>
+
+    <!-- DANH SÁCH BÀN -->
+    <div id="rooms-list">
+        <!-- BÀN #7 -->
+        <div class="room-card" data-room="7" data-side="PLAYER" data-percent="46">
+            <div class="room-top">
+                <div class="room-title-area">
+                    <div class="room-lbl">BÀN</div>
+                    <div class="room-num">#7 <span class="star-icon">☆</span></div>
+                    <div class="room-player-lbl">PLAYER <span>46%</span></div>
+                </div>
+                <div class="room-right-actions">
+                    <button class="pip-pin-btn" onclick="selectRoomForPiP(this)">📌 PiP</button>
+                    <div class="p-circle">
+                        <span>P</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dots-row">
+                <div class="dot light-red"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot blue"></div>
+                <div class="dot blue"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot blue"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot blue"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot blue"></div>
+                <div class="dot active-dot"></div>
+            </div>
+
+            <div class="room-footer">
+                <div class="history-badges">
+                    <div class="badge win">✓</div>
+                    <div class="badge lose">✕</div>
+                    <div class="badge win">✓</div>
+                    <div class="badge lose">✕</div>
+                    <div class="badge win">✓</div>
+                </div>
+                <div class="footer-score">60% <span>· 3/5</span></div>
+            </div>
+        </div>
+
+        <!-- BÀN #8 -->
+        <div class="room-card" data-room="8" data-side="PLAYER" data-percent="46">
+            <div class="room-top">
+                <div class="room-title-area">
+                    <div class="room-lbl">BÀN</div>
+                    <div class="room-num">#8 <span class="star-icon">☆</span></div>
+                    <div class="room-player-lbl">PLAYER <span>46%</span></div>
+                </div>
+                <div class="room-right-actions">
+                    <button class="pip-pin-btn" onclick="selectRoomForPiP(this)">📌 PiP</button>
+                    <div class="p-circle">
+                        <span>P</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dots-row">
+                <div class="dot light-red"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot blue"></div>
+                <div class="dot red"></div>
+                <div class="dot blue"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot blue"></div>
+                <div class="dot blue"></div>
+                <div class="dot blue"></div>
+                <div class="dot blue"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot blue"></div>
+                <div class="dot red"></div>
+                <div class="dot red"></div>
+                <div class="dot active-dot"></div>
+            </div>
+
+            <div class="room-footer">
+                <div class="history-badges">
+                    <div class="badge win">✓</div>
+                    <div class="badge lose">✕</div>
+                    <div class="badge win">✓</div>
+                    <div class="badge lose">✕</div>
+                    <div class="badge lose">✕</div>
+                </div>
+                <div class="footer-score">20% <span>· 1/5</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= CỬA SỔ NỔI PiP ================= -->
+<div class="pip-float" id="pipFloat">
+    <div class="pip-head" id="pipDragHeader">
+        <span>📌 ZARK BCR · <span id="pipHeaderRoom">#7</span></span>
+        <button onclick="closePiP()">✕</button>
+    </div>
+    <div class="pip-content">
+        <div class="pip-room-title">
+            <span id="pipRoomName">BÀN #7</span>
+            <span class="pip-side-badge" id="pipSideText">PLAYER 46%</span>
+        </div>
+        <div class="pip-dots" id="pipDotsContainer"></div>
+        <div class="pip-switcher">
+            <button onclick="switchPiPRoom('7')" id="switchBtn7">Bàn #7</button>
+            <button onclick="switchPiPRoom('8')" id="switchBtn8">Bàn #8</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODAL CHỌN BÀN ================= -->
+<div class="modal-backdrop" id="pipModal">
+    <div class="modal-box">
+        <div class="modal-title">
+            <span>📌 Chọn bàn ghim PiP</span>
+            <button style="border:none;background:#f1f5f9;padding:5px 9px;border-radius:8px;cursor:pointer;" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-room-item" onclick="switchPiPRoom('7')">
+            <div>
+                <b>BÀN #7</b>
+                <div style="font-size:11px;color:#64748b;">PLAYER 46% · 3/5 thắng</div>
+            </div>
+            <span style="color:#0284c7;font-weight:800;">Chọn PiP →</span>
+        </div>
+        <div class="modal-room-item" onclick="switchPiPRoom('8')">
+            <div>
+                <b>BÀN #8</b>
+                <div style="font-size:11px;color:#64748b;">PLAYER 46% · 1/5 thắng</div>
+            </div>
+            <span style="color:#0284c7;font-weight:800;">Chọn PiP →</span>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast">Đã ghim bàn vào PiP</div>
+
+<script>
+    // Dữ liệu bàn để đồng bộ sang PiP
+    const roomsData = {
+        '7': {
+            room: '#7',
+            side: 'PLAYER 46%',
+            dots: ['light-red','red','red','red','blue','blue','red','red','blue','red','red','red','red','red','red','red','blue','red','red','blue','active-dot'],
+            score: '60% · 3/5'
+        },
+        '8': {
+            room: '#8',
+            side: 'PLAYER 46%',
+            dots: ['light-red','red','red','blue','red','blue','red','red','red','blue','blue','blue','blue','red','red','blue','red','red','active-dot'],
+            score: '20% · 1/5'
+        }
+    };
+
+    let currentPiPRoom = '7';
+    let nativeVideoEl = null;
+
+    const pipFloat = document.getElementById('pipFloat');
+    const pipModal = document.getElementById('pipModal');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // Hiệu ứng chuyển tab
+    const tabs = document.querySelectorAll('.tab-btn');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+        });
+    });
+
+    // Ghim sao
+    document.querySelectorAll('.star-icon').forEach(star => {
+        star.addEventListener('click', () => {
+            star.textContent = star.textContent === '☆' ? '★' : '☆';
+            star.style.color = star.textContent === '★' ? '#f59e0b' : '#94a3b8';
+        });
+    });
+
+    // Mở modal chọn bàn từ icon 📺
+    document.getElementById('openPipModalBtn').addEventListener('click', () => {
+        pipModal.classList.add('show');
+    });
+
+    function closeModal() {
+        pipModal.classList.remove('show');
+    }
+
+    // Khi bấm nút 📌 PiP trên từng bàn
+    function selectRoomForPiP(btn) {
+        const card = btn.closest('.room-card');
+        const roomId = card.dataset.room;
+        switchPiPRoom(roomId);
+    }
+
+    // Cập nhật giao diện PiP theo bàn được chọn
+    function updatePiPContent(roomId) {
+        const data = roomsData[roomId];
+        if (!data) return;
+
+        currentPiPRoom = roomId;
+        document.getElementById('pipHeaderRoom').textContent = data.room;
+        document.getElementById('pipRoomName').textContent = 'BÀN ' + data.room;
+        document.getElementById('pipSideText').textContent = data.side;
+
+        const dotsContainer = document.getElementById('pipDotsContainer');
+        dotsContainer.innerHTML = '';
+        data.dots.forEach(cls => {
+            const d = document.createElement('div');
+            d.className = 'dot ' + cls;
+            d.style.width = '10px';
+            d.style.height = '10px';
+            dotsContainer.appendChild(d);
+        });
+
+        // Đánh dấu nút chọn bàn đang active
+        document.getElementById('switchBtn7').classList.toggle('selected', roomId === '7');
+        document.getElementById('switchBtn8').classList.toggle('selected', roomId === '8');
+
+        // Đánh dấu viền card đang ghim
+        document.querySelectorAll('.room-card').forEach(card => {
+            const isSelected = card.dataset.room === roomId;
+            card.classList.toggle('pip-selected', isSelected);
+            const btn = card.querySelector('.pip-pin-btn');
+            if (btn) {
+                btn.classList.toggle('active', isSelected);
+                btn.innerHTML = isSelected ? '📌 Đang PiP' : '📌 PiP';
+            }
+        });
+    }
+
+    // Chọn bàn + mở PiP
+    async function switchPiPRoom(roomId) {
+        closeModal();
+        updatePiPContent(roomId);
+
+        // 1. Hiển thị cửa sổ nổi DOM trong trang
+        pipFloat.classList.add('show');
+        showToast('Đã chọn bàn ' + roomsData[roomId].room + ' lên PiP');
+
+        // 2. Thử mở PiP hệ thống (nếu trình duyệt hỗ trợ)
+        openSystemPiP(roomId);
+    }
+
+    // Cửa sổ PiP hệ thống (Document PiP hoặc Video PiP)
+    async function openSystemPiP(roomId) {
+        const data = roomsData[roomId];
+
+        // Ưu tiên Document Picture-in-Picture API (Chrome/Edge mới)
+        if ('documentPictureInPicture' in window) {
+            try {
+                const pipWin = await window.documentPictureInPicture.requestWindow({
+                    width: 300,
+                    height: 210
+                });
+
+                const style = pipWin.document.createElement('style');
+                style.textContent = `
+                    body { margin:0; font-family:Inter,sans-serif; background:#eef6ff; color:#0f172a; padding:12px; }
+                    .box { background:#fff; border:2px solid #0284c7; border-radius:14px; padding:12px; }
+                    .head { font-weight:800; color:#0284c7; font-size:14px; display:flex; justify-content:space-between; margin-bottom:6px; }
+                    .side { background:#e0f2fe; color:#0284c7; font-size:11px; padding:3px 8px; border-radius:8px; font-weight:800; }
+                    .dots { display:flex; gap:4px; margin-top:8px; flex-wrap:wrap; }
+                    .d { width:10px; height:10px; border-radius:50%; }
+                    .red { background:#fb7185; }
+                    .light-red { background:#fecdd3; }
+                    .blue { background:#38bdf8; }
+                    .active-dot { width:14px; height:14px; background:#f43f5e; border:2px solid #0f172a; }
+                `;
+                pipWin.document.head.appendChild(style);
+
+                const box = pipWin.document.createElement('div');
+                box.className = 'box';
+                const dotsHtml = data.dots.map(c => `<span class="d ${c}"></span>`).join('');
+                box.innerHTML = `
+                    <div class="head">
+                        <span>ZARK BCR · BÀN ${data.room}</span>
+                        <span class="side">${data.side}</span>
+                    </div>
+                    <div class="dots">${dotsHtml}</div>
+                `;
+                pipWin.document.body.appendChild(box);
+                showToast('Đã bật PiP hệ thống cho bàn ' + data.room);
+                return;
+            } catch (e) {
+                console.log('Document PiP fallback:', e);
+            }
+        }
+
+        // Fallback Video PiP (Android Chrome / iOS Safari)
+        try {
+            if ('pictureInPictureEnabled' in document && document.pictureInPictureEnabled) {
+                if (nativeVideoEl) nativeVideoEl.remove();
+                const canvas = document.createElement('canvas');
+                canvas.width = 440;
+                canvas.height = 220;
+                const ctx = canvas.getContext('2d');
+
+                const draw = () => {
+                    ctx.fillStyle = '#eef6ff';
+                    ctx.fillRect(0, 0, 440, 220);
+                    ctx.fillStyle = '#0284c7';
+                    ctx.font = 'bold 22px Inter, sans-serif';
+                    ctx.fillText('ZARK BCR · BÀN ' + data.room, 20, 42);
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 18px Inter, sans-serif';
+                    ctx.fillText(data.side, 20, 82);
+
+                    // Vẽ chấm cầu
+                    let x = 20;
+                    data.dots.forEach(c => {
+                        ctx.beginPath();
+                        ctx.arc(x, 125, c === 'active-dot' ? 7 : 5, 0, Math.PI * 2);
+                        ctx.fillStyle = c === 'blue' ? '#38bdf8' : (c === 'light-red' ? '#fecdd3' : '#f43f5e');
+                        ctx.fill();
+                        x += 17;
+                    });
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.fillText('Kết quả 5 ván: ' + data.score, 20, 180);
+
+                    if (document.pictureInPictureElement === nativeVideoEl) {
+                        requestAnimationFrame(draw);
+                    }
+                };
+
+                const stream = canvas.captureStream(15);
+                const video = document.createElement('video');
+                video.srcObject = stream;
+                video.muted = true;
+                video.playsInline = true;
+                video.style.display = 'none';
+                document.body.appendChild(video);
+                nativeVideoEl = video;
+
+                video.play().then(() => {
+                    draw();
+                    video.requestPictureInPicture().then(() => {
+                        showToast('Đã ghim PiP hệ thống bàn ' + data.room);
+                    }).catch(() => {});
+                });
+            }
+        } catch (err) {
+            console.log('Video PiP fallback:', err);
+        }
+    }
+
+    function closePiP() {
+        pipFloat.classList.remove('show');
+        if (document.pictureInPictureElement) {
+            document.exitPictureInPicture().catch(() => {});
+        }
+        showToast('Đã đóng cửa sổ PiP');
+    }
+
+    // Kéo thả cửa sổ PiP nổi
+    let dragging = false, dx = 0, dy = 0;
+    const dragHeader = document.getElementById('pipDragHeader');
+
+    dragHeader.addEventListener('mousedown', e => {
+        dragging = true;
+        dx = e.clientX - pipFloat.offsetLeft;
+        dy = e.clientY - pipFloat.offsetTop;
+    });
+    dragHeader.addEventListener('touchstart', e => {
+        dragging = true;
+        const t = e.touches[0];
+        dx = t.clientX - pipFloat.offsetLeft;
+        dy = t.clientY - pipFloat.offsetTop;
+    }, { passive: true });
+
+    document.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        pipFloat.style.left = (e.clientX - dx) + 'px';
+        pipFloat.style.top = (e.clientY - dy) + 'px';
+        pipFloat.style.right = 'auto';
+    });
+    document.addEventListener('touchmove', e => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        pipFloat.style.left = (t.clientX - dx) + 'px';
+        pipFloat.style.top = (t.clientY - dy) + 'px';
+        pipFloat.style.right = 'auto';
+    }, { passive: true });
+
+    document.addEventListener('mouseup', () => dragging = false);
+    document.addEventListener('touchend', () => dragging = false);
+
+    // Khởi tạo mặc định bàn #7
+    updatePiPContent('7');
+</script>
+
+</body>
+</html>
