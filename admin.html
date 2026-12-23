@@ -1,0 +1,117 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BCR Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0f8;--panel:#fff;--ink:#14163a;--mut:#676b91;--line:#dfe2f0;--brand:#5136e8;--red:#e5384f;--blue:#1677e6;--jade:#07906a;--gold:#ffd166}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+h2{display:flex;align-items:center;gap:10px;margin:0;padding:16px 20px;font-size:20px;font-weight:800;background:#17134a;color:#fff}
+h2::before{content:"";width:26px;height:26px;border-radius:8px;transform:rotate(45deg) scale(.8);background:linear-gradient(135deg,#ff5d73,#7a5cff 55%,#35d6c0)}
+input,button{font:inherit;font-size:16px;min-height:44px;padding:9px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);max-width:100%}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}button:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid #8b7bff;outline-offset:2px}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row input{flex:1;min-width:150px}
+#go,#copy{background:var(--brand);border-color:var(--brand);color:#fff}
+#login{flex-direction:column;max-width:370px;margin:14vh auto 0;padding:28px;background:#fff;border-radius:22px;box-shadow:0 24px 60px #17134a22}
+#app{display:grid;gap:16px;padding:16px;grid-template-columns:minmax(0,1fr);max-width:1400px;margin:auto}
+aside{min-width:0}aside .card{padding:20px;border-radius:20px;color:#fff;background:linear-gradient(160deg,#2a1f86,#17134a)}
+aside .card>b{color:var(--gold);font-size:16px}aside .mut{color:#b9b6e8}
+aside input,aside #link,aside #rot{background:#ffffff14;border-color:#ffffff30;color:#fff}aside #copy{background:var(--gold);border-color:var(--gold);color:#17134a}
+aside .row>*{flex:1 1 100%}aside input::placeholder{color:#b9b6e8}#out{width:100%;justify-content:center}
+#key{margin:10px 0;padding:12px;border-radius:10px;background:#0006}
+.cau{font-family:"JetBrains Mono",monospace;word-break:break-all}
+section{min-width:0}
+#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+#sum div{padding:14px 18px;border-radius:16px;background:#fff;color:var(--mut)}#sum b{display:block;font-size:28px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+#list{display:flex;flex-direction:column;gap:10px}
+#list .card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px 18px;align-items:center;padding:16px;background:#fff;border-radius:18px;border:1px solid var(--line)}
+.ring{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#fff 76%,transparent 78%),conic-gradient(var(--brand) calc(var(--p)*1%),#e6e8f4 0);font-weight:800}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.head b{font-size:17px}.state{font-size:12px;padding:1px 10px;border-radius:99px;background:var(--bg);color:var(--mut)}
+.pick{font-size:22px;font-weight:800;color:var(--brand)}.cau{margin-top:4px}
+.stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mut);font-size:12px}.stats b{display:block;font-size:17px;color:var(--ink)}.stats .win b{color:var(--jade)}.stats .lose b{color:var(--red)}
+#list .row{grid-column:1/-1;margin:0}#list .row button{width:100%}
+.road{display:flex;flex-wrap:wrap;gap:3px}.road i{width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:currentColor;font-style:normal;font-size:11px;font-weight:600}.road i span{color:#fff}
+.mut{color:var(--mut)}.win{color:var(--jade)}.lose{color:var(--red)}
+#msg{padding:0 16px 24px;text-align:center}
+dialog{margin:0 0 0 auto;width:min(460px,100%);max-width:100%;height:100%;max-height:100%;border:0;padding:20px;background:#fff;color:var(--ink);box-shadow:-20px 0 60px #17134a33}dialog::backdrop{background:#17134a80}#close{float:right}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+@media(min-width:860px){#app{grid-template-columns:290px minmax(0,1fr);align-items:start;gap:22px;padding:22px}aside{position:sticky;top:16px}
+#list .card{grid-template-columns:76px minmax(0,1fr) 250px 130px}.stats,#list .row{grid-column:auto}.stats{display:grid;grid-template-columns:1fr 1fr}}
+</style></head><body>
+<h2>BCR Admin</h2>
+<div class="row" id="login"><input id="pw" type="password" placeholder="Mật khẩu admin"><button id="go"></button></div>
+<div id="app" hidden>
+<aside><div class="card"><b>Token API</b><div class="cau" id="key"></div><div id="exp" class="mut"></div>
+<div class="row"><button id="copy"></button><button id="link"></button></div>
+<div class="row"><input id="hours" type="number" min="0" placeholder="Hạn (giờ), 0 = không hạn"><button id="rot"></button></div></div>
+<div class="row"><button id="out"></button></div></aside>
+<section><div id="sum"></div><div id="list"></div></section></div>
+<div id="msg" class="mut"></div>
+<dialog id="dlg"><button id="close"></button><div id="hist"></div></dialog>
+<script>
+const $ = (i) => document.getElementById(i);
+const icon = (d) => '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
+const I = { in: 'M15 3h6v18h-6M10 17l5-5-5-5M15 12H3', out: 'M9 3H3v18h6M16 17l5-5-5-5M21 12H9', copy: 'M9 9h12v12H9zM5 15H3V3h12v2', link: 'M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1', rot: 'M21 12a9 9 0 11-3-7M21 3v6h-6', list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', x: 'M6 6l12 12M18 6L6 18' };
+for (const [id, i, text] of [['go', 'in', 'Đăng nhập'], ['out', 'out', 'Thoát'], ['copy', 'copy', 'Chép token'], ['link', 'link', 'Chép link API'], ['rot', 'rot', 'Đổi token'], ['close', 'x', 'Đóng']]) $(id).innerHTML = icon(I[i]) + text;
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let session = localStorage.getItem('bcr_session') || '', key = null, busy = false;
+function logout(text) { session = ''; key = null; localStorage.removeItem('bcr_session'); $('app').hidden = true; $('login').hidden = false; $('list').innerHTML = ''; $('msg').textContent = text || ''; }
+async function api(url, body) {
+  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { 'X-Session': session, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  if (r.status === 401 && session) { logout('Hết phiên, hãy đăng nhập lại'); throw new Error('Hết phiên, hãy đăng nhập lại'); }
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error);
+  return d;
+}
+// Vẽ cầu thành hạt tròn khi chuỗi chỉ gồm B/C, P, T/H; dạng khác giữ nguyên chữ
+function road(v) {
+  const t = String(v);
+  if (!/^[BCPTH]+$/i.test(t)) return esc(t);
+  const color = { B: 'red', C: 'red', P: 'blue', T: 'jade', H: 'jade' };
+  return '<span class="road">' + [...t].map((c) => `<i style="color:var(--${color[c.toUpperCase()]})"><span>${c}</span></i>`).join('') + '</span>';
+}
+function showKey() {
+  $('key').textContent = key.v;
+  $('exp').textContent = key.exp ? (Date.now() > key.exp ? 'Đã hết hạn' : 'Hết hạn: ' + new Date(key.exp).toLocaleString('vi-VN')) : 'Không hạn';
+}
+async function load() {
+  if (!session || busy) return;
+  busy = true;
+  try {
+    if (!key) key = await api('/admin/api/key');
+    const a = await api('/bcr/all?full=1');
+    if (!session) return;
+    $('app').hidden = false; $('login').hidden = true; showKey(); $('msg').textContent = a.note;
+    const sum = (k) => a.data.reduce((n, t) => n + (Number(t.stats[k]) || 0), 0);
+    $('sum').innerHTML = [['Số bàn', a.data.length, ''], ['Đúng', sum('win'), 'win'], ['Sai', sum('lose'), 'lose'], ['Hòa', sum('hoa'), '']]
+      .map(([label, value, c]) => `<div>${label}<b class="${c}">${value}</b></div>`).join('');
+    $('list').innerHTML = a.data.map((t) => `<div class="card"><div class="ring" style="--p:${Number(t.tile) || 0}">${t.tile}%</div>
+      <div><div class="head"><b>${esc(t.ban)}</b><span class="state">${esc(t.trangthai)}</span></div><div class="pick">${esc(t.dudoan)}</div><div class="cau">${road(t.cau)}</div></div>
+      <div class="stats"><span class="win">Đúng<b>${t.stats.win}</b></span><span class="lose">Sai<b>${t.stats.lose}</b></span><span>Hòa <b>${t.stats.hoa}</b></span><span>Tỷ lệ<b>${t.stats.rate}%</b></span><span>Lãi lỗ giả lập<b>${t.stats.pnl_gia_lap}</b></span></div>
+      <div class="row"><button data-ban="${esc(t.ban)}">${icon(I.list)}Lịch sử</button></div></div>`).join('');
+  } catch (e) { $('msg').textContent = e.message; } finally { busy = false; }
+}
+$('list').onclick = async (ev) => {
+  const btn = ev.target.closest('button[data-ban]');
+  if (!btn) return;
+  let rows;
+  try { rows = await api('/bcr/history/' + encodeURIComponent(btn.dataset.ban) + '?limit=150'); } catch (e) { $('msg').textContent = e.message; return; }
+  $('hist').innerHTML = '<h3>' + esc(btn.dataset.ban) + '</h3><table><tr><th>Ván</th><th>Đoán</th><th>Ra</th><th>KQ</th></tr>' +
+    rows.reverse().map((x) => `<tr><td>${x.n}</td><td>${esc(x.p)}</td><td>${esc(x.r)}</td><td class="${esc(x.o)}">${esc(x.o)}</td></tr>`).join('') + '</table>';
+  $('dlg').showModal();
+};
+$('go').onclick = async () => {
+  try { const d = await api('/admin/api/login', { password: $('pw').value }); session = d.session; localStorage.setItem('bcr_session', session); $('pw').value = ''; load(); }
+  catch (e) { $('msg').textContent = e.message; }
+};
+$('rot').onclick = async () => {
+  if ($('rot').dataset.sure !== '1') { $('rot').dataset.sure = '1'; $('msg').textContent = 'Bấm lại để đổi. Token cũ sẽ ngừng hoạt động.'; setTimeout(() => { $('rot').dataset.sure = ''; }, 3000); return; }
+  $('rot').dataset.sure = '';
+  try { key = await api('/admin/api/key', { hours: $('hours').value }); showKey(); } catch (e) { $('msg').textContent = e.message; }
+};
+$('copy').onclick = () => navigator.clipboard.writeText(key.v);
+$('link').onclick = () => navigator.clipboard.writeText(location.origin + '/bcr/all?token=' + encodeURIComponent(key.v));
+$('out').onclick = () => logout();
+$('close').onclick = () => $('dlg').close();
+load(); setInterval(load, 1000);
+</script></body></html>
