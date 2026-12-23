@@ -1,0 +1,82 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BCR Quản trị</title>
+<style>
+body{margin:0;background:#0e1a18;color:#e8efe9;font:14px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:14px}
+input,select,button{font:inherit;color:inherit;background:#182a26;border:1px solid #31493f;border-radius:6px;padding:8px 10px}
+button{cursor:pointer}button.on{background:#c9a44c;color:#14201d;border-color:#c9a44c}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.card{border-top:1px solid #31493f;padding:10px 0;overflow-wrap:anywhere}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #243a33;text-align:left;white-space:nowrap}
+.B{color:#ff6b6f}.P{color:#64a5ff}.T,.win{color:#4fd08e}.lose{color:#ff6b6f}.hoa{color:#c9a44c}
+dialog{background:#12221f;color:inherit;border:1px solid #c9a44c;border-radius:8px;width:min(700px,92vw);max-height:80vh}
+textarea{width:100%;box-sizing:border-box;background:#182a26;color:inherit;height:130px}
+</style></head><body><main>
+<h2>BCR Quản trị</h2>
+<div id="login" class="row"><input id="pw" type="password" placeholder="Mật khẩu admin"><button id="go">Đăng nhập</button></div>
+<div id="app" hidden><nav class="row"><button data-t="ov">Tổng quan</button><button data-t="hs">Lịch sử</button><button data-t="tk">Token</button><button data-t="bk">Backup/Restore</button><button id="out">Thoát</button></nav><div id="view"></div></div>
+<p id="msg" role="status"></p>
+<dialog id="dlg"><div class="row"><button id="x">Đóng</button></div><div id="dc" class="scroll"></div></dialog>
+</main><script>
+const $=s=>document.querySelector(s),API=location.pathname.replace(/\/+$/,'')+'/api';
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let ses=localStorage.getItem('bcr_ses')||'',tab='ov',list=[];
+const msg=m=>$('#msg').textContent=m;
+async function api(u,method='GET',body){
+  const r=await fetch(API+u,{method,headers:{Authorization:'Bearer '+ses,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&u!=='/login')show(false);
+  if(!r.ok)throw Error(j.error||'Lỗi '+r.status);
+  return j;
+}
+const run=f=>Promise.resolve().then(f).catch(e=>msg(e.message));
+function show(ok){$('#app').hidden=!ok;$('#login').hidden=ok;if(!ok){ses='';localStorage.removeItem('bcr_ses')}}
+const cau=s=>[...s].map(c=>`<b class="${c}">${c}</b>`).join('');
+async function render(){
+  document.querySelectorAll('[data-t]').forEach(b=>b.className=b.dataset.t===tab?'on':'');
+  const v=$('#view'),at=tab;
+  if(tab==='ov'||tab==='hs'){
+    const o=await api('/overview');if(at!==tab)return;
+    v.innerHTML=(tab==='ov'?`<p>Nguồn: <b class="${o.source.ok?'win':'lose'}">${o.source.ok?'đang chạy':'mất kết nối '+h(o.source.error)}</b><br>Uptime: ${Math.floor(o.uptime/3600)}h ${Math.floor(o.uptime/60)%60}m, ${o.tokens} token, ${o.tables.length} bàn</p>`:'<p>Chọn bàn để xem lịch sử.</p>')+
+    o.tables.map(t=>tab==='hs'?`<button data-ban="${h(t.ban)}">${h(t.ban)} (${t.stats.rate}% / ${t.stats.total})</button> `:
+    `<div class="card"><b>${h(t.ban)}</b> ${t.live}, dự đoán <b>${h(t.dudoan)}</b> ${t.tile}%<br>${cau(t.cau)}<br>Thắng ${t.stats.win}, thua ${t.stats.lose}, hoà ${t.stats.hoa} (${t.stats.rate}%)<details><summary>Phân tích</summary>${t.why.map(h).join('<br>')}<br><small>${h(JSON.stringify(t.phantich))}</small></details></div>`).join('');
+  }else if(tab==='tk'){
+    list=(await api('/tokens')).tokens;if(at!==tab)return;
+    v.innerHTML=`<div class="row"><input id="nm" placeholder="Tên khách"><input id="dy" type="number" min="1" value="30" style="width:80px"> ngày <label><input type="checkbox" id="un"> Không giới hạn</label><button data-a="new">Tạo token</button></div><textarea id="res" hidden readonly></textarea>`+
+    list.map(t=>`<div class="card" data-id="${h(t.id)}"><b>${h(t.name)}</b> ${t.disabled?'<span class="lose">đã khoá</span>':''}<br><code>${h(t.token)}</code><br>${t.unlimited?'Không giới hạn':t.expiresAt?'Hết hạn '+new Date(t.expiresAt).toLocaleString('vi'):t.days+' ngày, chưa dùng'}<div class="row"><button data-a="copy">Copy</button><button data-a="ren">Đổi tên</button>${t.master?'':`<button data-a="lock">${t.disabled?'Mở khoá':'Khoá'}</button>${t.unlimited?'':'<button data-a="add">Cộng ngày</button>'}<button data-a="del">Xoá</button>`}</div></div>`).join('');
+  }else v.innerHTML=`<p>Render Free mất dữ liệu khi khởi động lại, hãy tải backup thường xuyên. File backup chứa token dạng rõ, giữ kín.</p><div class="row"><button data-a="bk">Tải backup</button></div><div class="row"><input type="file" id="f" accept=".json"><select id="md"><option value="merge">Gộp</option><option value="replace">Thay thế</option></select><button data-a="rs">Phục hồi</button></div>`;
+}
+$('#view').onclick=e=>run(async()=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ban){
+    const rows=(await api('/history/'+encodeURIComponent(b.dataset.ban)+'?limit=150')).history;
+    $('#dc').innerHTML=`<h3>Bàn ${h(b.dataset.ban)}</h3><table><tr><th>Shoe</th><th>Ván</th><th>Dự đoán</th><th>%</th><th>KQ</th><th>Chấm</th><th>Lúc</th></tr>${rows.map(r=>`<tr><td>${h(r.sh)}</td><td>${h(r.n)}</td><td>${h(r.p)}</td><td>${h(r.k)}</td><td class="${h(r.r)}">${h(r.r)}</td><td class="${h(r.o)}">${h(r.o)}</td><td>${h(new Date(r.t).toLocaleTimeString('vi'))}</td></tr>`).join('')}</table>`;
+    return $('#dlg').showModal();
+  }
+  const a=b.dataset.a,id=b.closest('[data-id]')?.dataset.id,t=list.find(x=>x.id===id),u='/tokens/'+encodeURIComponent(id);
+  if(a==='new'){
+    const r=await api('/tokens','POST',{name:$('#nm').value,days:+$('#dy').value,unlimited:$('#un').checked});
+    await render();$('#res').hidden=false;$('#res').value=r.message;return;
+  }
+  if(a==='copy'){await navigator.clipboard.writeText(t.token);return msg('Đã copy token')}
+  if(a==='ren'){const name=prompt('Tên mới',t.name);if(!name)return;await api(u,'PATCH',{name})}
+  if(a==='lock')await api(u,'PATCH',{disabled:!t.disabled});
+  if(a==='add'){const d=+prompt('Cộng thêm số ngày','30');if(!d)return;await api(u,'PATCH',{addDays:d})}
+  if(a==='del'){if(!confirm('Xoá token của '+t.name+'?'))return;await api(u,'DELETE')}
+  if(a==='bk'){
+    const url=URL.createObjectURL(new Blob([JSON.stringify(await api('/backup'))],{type:'application/json'}));
+    Object.assign(document.createElement('a'),{href:url,download:'bcr-backup.json'}).click();return;
+  }
+  if(a==='rs'){
+    const f=$('#f').files[0],mode=$('#md').value;if(!f)return msg('Chọn file backup trước');
+    if(mode==='replace'&&!confirm('Thay thế toàn bộ dữ liệu hiện tại?'))return;
+    await api('/restore','POST',{mode,data:JSON.parse(await f.text())});return msg('Đã phục hồi');
+  }
+  if(a){msg('Đã cập nhật');await render()}
+});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;msg('');run(render)});
+$('#x').onclick=()=>$('#dlg').close();
+$('#go').onclick=()=>run(async()=>{ses=(await api('/login','POST',{password:$('#pw').value})).session;localStorage.setItem('bcr_ses',ses);$('#pw').value='';msg('');show(true);await render()});
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#out').onclick=()=>show(false);
+setInterval(()=>{if(ses&&tab==='ov'&&!document.querySelector('#view details[open]'))run(render)},5000);
+if(ses){show(true);run(render)}
+</script></body></html>
